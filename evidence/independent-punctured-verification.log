@@ -1,0 +1,11 @@
+PASS m=15: 8 labels, 240 prime-fibre checks, 4 gcd-orbit pairs, margin 1/20; source a4d0fee58772
+PASS m=21: 8 labels, 336 prime-fibre checks, 4 gcd-orbit pairs, margin 1/20; source 35aa4499fd93
+PASS m=35: 8 labels, 560 prime-fibre checks, 4 gcd-orbit pairs, margin 1/20; source e7260fb084bb
+PASS m=45: 12 labels, 1080 prime-fibre checks, 6 gcd-orbit pairs, margin 1/20; source 6f0384af448c
+PASS m=63: 12 labels, 1512 prime-fibre checks, 6 gcd-orbit pairs, margin 1/20; source b43ad4a6235b
+PASS m=75: 12 labels, 1800 prime-fibre checks, 6 gcd-orbit pairs, margin 1/20; source 591216ec6b72
+PASS m=105: 16 labels, 5040 prime-fibre checks, 8 gcd-orbit pairs, margin 1/20; source ee2d23ade79c
+PASS m=175: 12 labels, 4200 prime-fibre checks, 6 gcd-orbit pairs, margin 1/20; source cf0fb6ca1431
+PASS m=315: 24 labels, 22680 prime-fibre checks, 12 gcd-orbit pairs, margin 1/20; source a087e0e49945
+PASS m=525: 24 labels, 37800 prime-fibre checks, 12 gcd-orbit pairs, margin 1/20; source 925ebb1b6746
+TOTAL labels, prime-fibre checks, gcd-orbit pairs: 136 75248 68

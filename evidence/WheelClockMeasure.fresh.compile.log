@@ -1,0 +1,4 @@
+'WheelClockMeasure.clock_countable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WheelClockMeasure.measure_clock_forces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WheelClockMeasure.physical_measure_clock' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WheelClockMeasure.no_atomless_wheel_uam' depends on axioms: [propext, Classical.choice, Quot.sound]

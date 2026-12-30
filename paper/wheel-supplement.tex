@@ -1,0 +1,238 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,microtype,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdfauthor={}}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\begin{document}\setlength{\emergencystretch}{3em}
+\begin{center}
+{\LARGE\bfseries Supplementary mathematical arguments and reproducibility notes\par}
+\vspace{.5em}
+{\large Uniform Average Mixing of Continuous-Time Quantum Walks on Wheel Graphs\par}
+\end{center}
+\noindent This supplement gives the phase-space reduction, explicit scalar constructions, arithmetic routing, and exact certificate format used in the companion paper. The inherited cycle label and ordinary-margin theorems are cited as inputs, not re-presented as new results. The formal modules identified below implement the full infinite-family proof. The independently implemented integer checkers verify the finite boundary witnesses directly from the packaged Lean sources; they do not replace the proofs of the infinite lifts.
+
+\section{Physical spectral reduction}
+Throughout, $n\ge3$ is the rim size, $N=n+1$, $q=\sqrt N$, and $h$ denotes the hub. The adjacency operator preserves the span of $e_h$ and $n^{-1/2}\sum_j e_j$; its matrix there is $\left(\begin{smallmatrix}0&\sqrt n\\\sqrt n&2\end{smallmatrix}\right)$. Subtracting the identity gives a matrix whose square is $NI$. Thus its exponential is
+\[
+ e^{it}\left[\cos(qt)I+\frac{i\sin(qt)}q
+ \begin{pmatrix}-1&\sqrt n\\\sqrt n&1\end{pmatrix}\right].
+\]
+The orthogonal rim modes have eigenvalues $\lambda_j=2\cos(2\pi j/n)$, $j\ne0$. It follows that $M_{j,h}(t)=\sin^2(qt)/N$. A common Borel law uniform on all sites has $\int(1-\sin^2(qt))\,d\mu=0$, so the integrand is zero almost surely. This proves the forced clock, and its countability excludes atomless laws. At clock times the hub return probability is also $1/N$.
+
+The constant Fourier rim coefficient of the full evolution is
+\[
+ v'_0=e^{it}\bigl(\cos(qt)+i\sin(qt)/q\bigr).
+\]
+At the clock it equals $e^{it(1+q)}/q$. For $j\ne0$ the corresponding coefficient is $e^{it\lambda_j}$. Dividing by $e^{it(1+q)}$ gives the vector $v$ used in the paper. With $\omega=e^{2\pi i/n}$, the amplitude from rim $x$ to rim $y$ is, up to common phase,
+\[
+ \frac1n\sum_{j\in\Z_n}v_j\omega^{j(y-x)} .
+\]
+Squaring and Fourier inversion proves the lag equivalence: $C_d=\sum_jv_{j+d}\bar v_j$ and $\E C_d=0$ for $d\ne0$ if and only if the expected rim entries are $1/N$, because $C_0=(n-1)+1/N=n^2/N$. Reflection $v_{-j}=v_j$ gives real $C_d=C_{-d}$ by changing the summation index. Thus centered lags belong to a real space of dimension at most $\lfloor n/2\rfloor$.
+
+The actual adjacency and matrix exponential are formalized in \texttt{WheelSpectrum} and \texttt{CyclePilotMatrix}; the physical readout and lag rank are \texttt{WheelPhysical} and \texttt{WheelLagRank}. The Borel clock proof uses \texttt{WheelClockMeasure}, with the combined statement in \texttt{WheelCompleteClassification}.
+
+\section{The phase-to-time theorem}
+Let $a=(q,1+q,1-q,(\lambda_j)_{j\ne0})$. Legal phases are the annihilator of the integer relation lattice $\{b:b\cdot a=0\}$. The continuous one-parameter subgroup, including every positive-time tail, is dense in that annihilator by the torus form of Kronecker's theorem. Let $K$ be the closed slice whose first coordinate is $\pm i$. If a sequence of times from an arbitrarily late tail approximates a point of $K$, a correction in the real variable of size tending to zero places the first coordinate exactly at the target sign. Continuity of the other frequencies preserves the limit. This proves density of the actual clock tail in $K$.
+
+\begin{lemma}[Strict finite transfer]
+Let $F:K\to\mathbb R^r$ be the lag map, with $r\le\lfloor n/2\rfloor$. If a full-support probability measure on $K$ has mean $0$, then every clock tail contains at most $r+1$ distinct times and positive weights with mean lag zero.
+\end{lemma}
+\begin{proof}
+Let $C=\operatorname{conv}(F(K))$. Compactness implies $C$ is closed. The mean belongs to $C$. If $0$ is on the relative boundary, a nontrivial supporting linear functional on the affine hull is nonnegative on $F(K)$ and has zero expectation. Since $F$ is continuous and the law has full support, the functional vanishes on all of $F(K)$, a contradiction. Hence $0\in \operatorname{relint} C$. The image of the actual tail is dense in $F(K)$, so the closure of its convex hull is $C$; a convex set and its closure have equal relative interiors. Carath\'eodory now gives a finite combination of at most $r+1$ actual points. Discard zero weights and combine repeated times.
+\end{proof}
+For reference measures, the relevant argument is full support on the legal slice, not full support of a law on real time. The latter would contradict the clock condition.
+
+In the nonsquare regime, $q\notin\mathbb Q(\zeta_n)$: writing $N=u^2d$ with squarefree $d>1$, a prime dividing $d$ is coprime to $n$, ramifies in $\mathbb Q(\sqrt d)$, and is unramified in $\mathbb Q(\zeta_n)$. This is the classical ramification argument \cite{Milne}. The $q$ phase can consequently be chosen independently of the other spectral relations. For square order $N=s^2$, any character $\chi$ of the integral spectrum including $1$ must satisfy
+\[
+\chi(1)=e^{i(2k+1)\pi/(2s)}.
+\]
+For either sign of $\chi(s)$ these values form a shifted regular $s$-point grid. The element $1$ is primitive in the additive integral lattice: an algebraic integer which is rational is an ordinary integer. This permits an integer functional with value one on $1$, and enables the grid interpolation used below. The formal transport is in \texttt{WheelClockTransfer}, \texttt{WheelClockArithmetic}, and \texttt{WheelPhaseLaw}.
+
+\section{Odd rims}
+For odd $n>3$, suppose on the clock
+\[
+ \E v_j=0,\quad
+ \E(v_j\bar v_k)=c=-\frac1{n-3}\quad(j,k\ne0,\ j\ne\pm k).
+\]
+There is exactly one reflected equality among the nonzero pairs at each nonzero lag, because $2$ is invertible modulo $n$. There are two pairs involving index zero and $n-3$ remaining pairs. Thus $\E C_d=1+(n-3)c=0$.
+
+For nonsquare $N$, a finite additive label group $F$ of size $M<n-2$ separates all distinct nonconstant spectral modes. Uniform nonidentity characters give coherence $-1/(M-1)$ between differently labelled modes. Their mixture with Haar, with mass $(M-1)/(n-3)$ on the finite construction, realizes $c$; the mass is strictly below one. A fair independent hub sign removes the two constant-mode cross terms. The existence of the harmonic labels follows from the prior prime-fibre relation criterion and odd residue-block lift \cite{Cycle}. The new budget does not require separating the removed index zero, crucial for some small ternary powers. The relevant construction lemmas are \texttt{WheelOddFamilies.\allowbreak from\_\allowbreak harmonic}, \texttt{residue\_\allowbreak lateLaw}, \texttt{ternary\_\allowbreak squarefree}, and \texttt{WheelOddNonsquare.\allowbreak odd\_\allowbreak nonsquare\_\allowbreak lateLaw}.
+
+For square $N=s^2$ with even $s\ge12$, every rim prime is at most $s+1$ because $n=(s-1)(s+1)$. A compression replacing a prime factor $p$ by a label group of size at most $p-2$ saves at least $2(n/p)\ge2(s-1)$ labels. The residue lifts have an analogous reduction budget. An integer functional on the cyclotomic lattice is obtained by products of prime-axis indicator differences, with $D(1)=1$ and $|D(\lambda_j)|\le1$ for $j\ne0$. Hence the required nonconstant gaps have functional values in $\{-2,-1,0,1,2\}$.
+
+For the actual rational kernel take $s=2\ell+2$, $\ell\ge5$, and the length-$\ell$ vector $(2,4,5,\ldots,5,4,2)$. Its norm squared and adjacent autocorrelation are $S=25\ell-60$ and $T_0=S-9$. Duplicate every entry to form a length-$2\ell$ window. Its autocorrelations of orders $0,1,2$ are $2S,S+T_0,2T_0$. The normalized window square and its half-turn, mixed with weights $(1\pm2T_0/(S+T_0))/2$, therefore have equal first and second coefficients $\rho=T_0/S$. The degree plus two is $2\ell+1<s$, so the shifted grid integrates these coefficients exactly. This is \texttt{WheelMatchedKernel}.
+
+The interpolation on either clock sign multiplies a nonzero functional-gap moment by $\rho$, leaving zero-gap moments invariant. Let $m_0=M-1$ be the number of nonidentity characters. Their first law has unequal-pair moments $-1/m_0$ for equal functional tags and $-\rho/m_0$ otherwise. A second uniform-grid law, with trivial base character, has the corresponding moments $1$ and $0$. Blend these with weights $m_0/(M-\rho)$ and $(1-\rho)/(M-\rho)$; both types then have mean $-\rho/(M-\rho)$. Its lag mean is $1-(n-3)\rho/(M-\rho)<0$ when $M<(n-2)\rho$. Both laws cancel the constant-mode cross terms. A positive full-support reference mixture yields zero. This is the normalization of \texttt{WheelSquareCompensate.compensate}. The numerical condition required by this construction is $M<(n-2)\rho$. It is ensured by the compression bound in \texttt{WheelSquareBudget.\allowbreak real\_\allowbreak budget}, using the rational kernel budget proved in \texttt{WheelRationalKernel}. The finite $s=4,6,8,10$ cases use direct exact clock certificates (Section~\ref{sec:finite}). $W_3$ is $K_4$ and has uniform transition probabilities at $\pi/4$ modulo $\pi/2$. No general statement about instantaneous uniform mixing is invoked.
+
+\section{Twice odd rims and punctured moments}
+Write $n=2m$ with $m\ge3$ odd. The even sheet $j=2r$ has eigenvalues $\mu_r=2\cos(2\pi r/m)$, the translated odd sheet $j=m+2r$ has eigenvalues $-\mu_r$. Since $2m+1\equiv3\pmod4$, the total order is nonsquare. The even sheet uses legal phases $z_r$ and the odd sheet uses their conjugates. The modified zero coefficient contributes zero cross terms under the fair hub sign.
+
+For $h\in\Z_m$ the reflected punctured moments are
+\[
+D_h=\sum_jz_{j+h}\bar z_j-z_h\bar z_0,\qquad
+S_h=\sum_jz_{j+h}z_j-z_hz_0.
+\]
+The even nonzero rim lag is $2\Re\E D_h$; the odd lag is $2\Re\E S_h$. Haar moments are $D_h=1$ for $h\ne0$ and $S_h=0$ for all $h$, since there are no opposite odd-cycle energies. A legal finite law with $\E D_h=-\delta$ and $\E S_h=0$, $\delta>0$, mixes with Haar with respective masses $1/(1+\delta)$ and $\delta/(1+\delta)$. It then has exact mean zero and full support. Retargeting the finite law by a Haar-reference law of margin $-1$ changes $\delta$ to any smaller nonnegative $\epsilon$: give the original law weight $(1+\epsilon)/(1+\delta)$.
+
+\subsection{Prime powers}
+For $m=p^a>3$, harmonic label constructions including the constant spectral index give a reflection injection into a group of size $M<m-1$. Use an independent uniform $p$-th root common phase, legal because each prime-$p$ fibre sum is zero. In the two sheets the common phases are inverses, killing all anomalous sum moments since $p$ is odd. The nonidentity-character mean $-1/(M-1)$, mixed with Haar with weight $(M-1)/(m-2)<1$, cancels every even lag. For $m=p\ge5$, take distinct residues for the reflection pairs in $\Z/(p-2)$ and the central label equal to minus twice their sum. Translating all pair labels avoids central collisions: each pair forbids at most one translation because $p$ is a unit mod $p-2$. For repeated powers use the central cosine tags and reflected noncentral residue blocks of the cycle label construction, with the smaller label-budget requirement. For $m=3$, the lag means under a fair sign are $2\cos u+2\cos2u$, $1+2\cos3u$, and $4\cos2u$. Half Haar and half the uniform law on $e^{3iu}=-1$ cancels them. See \texttt{WheelTwiceOddAllPrimePower.\allowbreak all}.
+
+\subsection{Mixed odd cores: explicit last-prime margin}
+The earlier ordinary cycle margin input is a finite law on an odd base $a$ whose ordinary difference-row expectation is $-1/\rho$ for every nonzero lag and whose sum rows are zero, with the required additional power-zero conditions when applicable. The actual reusable input theorems in this proof are \texttt{WheelPuncturedOrdinary9.\allowbreak ordinary9} ($\rho=9$ on every odd base) and \texttt{WheelPuncturedPrefixTables.\allowbreak prefix5} ($\rho=5$ on the finite small-prime prefixes). They are derived from the certified cycle margin machinery, not from the proposition that a cycle mixes.
+
+Let $p\nmid a$ be the final newly introduced prime. The exceptional-column construction and balanced law use CRT coordinates $\Z_{ap}\simeq\Z_a\times\Z_p$. The positive exceptional law has no residual correlation with the distinguished removed index: its auxiliary Haar charge there is $-2$, and the needed distinct/antipodal charges are absent. Thus puncturing leaves its ordinary difference and sum rows unchanged. The balanced law's pure new-axis punctured difference value is
+\[
+ -\alpha=-\frac{(a-1)p-1}{p-1}<0 ,
+\]
+with zero cross-lag difference and zero anomalous sums. The $-1$ in the numerator is the correction for the removed constant index.
+
+The adjacent exceptional-set mixture is verified in \texttt{WheelPuncturedPrimeStep.\allowbreak adjacent\_\allowbreak punctured\_\allowbreak step}. For clarity, for two adjacent odd sizes $e=2k+1,E=e+2$ and $e\le \rho\le E<p$, its weighted exceptional mean is
+\[
+ \bar e=\frac{\rho p-eE}{p-e-E+\rho},\quad r=p-\bar e,\quad
+ c_*=r/\rho-1,\quad H=\frac{r(p-\rho-1)}{p-1}(a+1/\rho).
+\]
+When $r>\rho$, the positive mixture has cross rows $-c_*$ and pure rows $H-c_*$: $H$ is the pure-minus-cross increment rather than the pure row itself. The blend with the balanced law therefore uses mass $\alpha/(\alpha+H)$, and the certified common negative margin is
+\[
+ \boxed{\delta_{ap}=\frac{c_*\alpha}{\alpha+H}.}
+\]
+This distinction of normalization matters when verifying the coefficients. With the endpoint choices used in the proof, $\rho=e$, so $\bar e=e$, $r=p-e$. For $p\ge19$ use $\rho=e=9$, $E=11$; for $11\le p\le17$ use $\rho=e=5$, $E=7$. Both give $r>\rho$ and $k\ge2$; there is no singleton exceptional-column power-zero obstacle. The formal declarations \texttt{WheelPuncturedLargePrime.\allowbreak largePrimeLaw} and \texttt{WheelPuncturedLargePrime.\allowbreak mediumPrimeLaw} certify strict positivity of the margin. The ordinary input is used only up to the final prime, so a uniform punctured bound need not be propagated through all preceding primes.
+
+\subsection{Arithmetic routing and excess lift}
+Let $R=\operatorname{rad}(m)$ and $E_0=m/R$. If $E_0\in\{1,3,5\}$, split
+\[
+ m=b\prod_{p\in S}p,\qquad b=E_0\prod_{p\mid m,\ p<11}p,
+ \qquad S=\{p\mid m:p\ge11\}.
+\]
+All $p\in S$ have exponent one in this small-excess case. The complete set of possible $b$ is
+\[
+ \{1,3,5,7,9,25,15,21,35,45,63,75,105,175,315,525\}.
+\]
+If $S$ is empty, mixedness discards the first six cases and leaves exactly the ten finite certificates. Otherwise choose $p=\max S$ and $a=m/p$; mixedness guarantees $a\ge3$. For $p\ge19$ apply the universal ordinary $1/9$ input and the large-prime final step. For $p\le17$, the remaining primes in $S$ are contained in $\{11,13\}$; the prefix $1/5$ input suffices. This is the actual proof of \texttt{WheelPuncturedAllRouting.\allowbreak smallMixed}.
+
+For $E_0\ge7$, only a positive punctured law on the squarefree radical is required. Retarget its margin to $\epsilon=\min(\delta,1/2)>0$. The residue-block construction retains that same central law. Let $b_0=(E_0-1)/2$ and let $P$ be the least odd integer at least $b_0$. The marked full-root pool and shared pool constructions, after translation on the noncentral blocks, have identical central short-row means and zero anomalous rows. Their long-row difference means, in the normalization of \texttt{WheelPuncturedExcess.\allowbreak excess\_\allowbreak punctured\_\allowbreak general}, are respectively
+\[
+ F_-=1-\frac{E_0-3}{P-1}\le-\frac12,\qquad F_+=1+(E_0-3)>0 .
+\]
+These formulas use matched block-pair counts; central/noncentral correlations vanish by the full-root Haar variables. The subtraction of the removed index stays within the central block on short shifts and vanishes on long shifts. The mixture with first weight $(F_++\epsilon)/(F_+-F_-)$ preserves all short rows and gives long-row mean $-\epsilon$. This covers unbounded exponents; no list of large wheel sizes is enumerated. The resulting theorem is \texttt{WheelPuncturedReduction.\allowbreak of\_\allowbreak radical}, assembled in \texttt{WheelPuncturedAllRouting.\allowbreak allMixed}.
+
+\section{Sector laws for fourfold and dyadic rims}
+Set $n=2L$, $T=L-2$, and use two label groups with cardinalities $E,O>1$, separating distinct eigenvalues within each parity and mapping precisely the two zero-energy modes to zero. The groups occupy independent summands of an additive character. With correlated identity/nonidentity choices, the four category masses are
+\[
+ t,\quad p_E-t,\quad p_O-t,\quad 1-p_E-p_O+t,
+\]
+where
+\[
+p_M=\frac{1+(M-1)c}{M},\qquad
+t=\frac{1+(E-1)c+(O-1)c+(E-1)(O-1)d}{EO}.
+\]
+They sum to one. Characters of a nonzero argument within one sector have mean $c$; products of arguments in different nonzero sectors have mean $d$. This calculation is direct character orthogonality, inherited from \cite{Cycle}.
+
+For $8\mid n$, the zero modes $\pm n/4$ are even. With a fair sign, nonzero even lags have mean $2+2Tc$, odd lags have mean $4c+(2T-2)d$. Set $c<-1/T$ sufficiently close to $-1/T$ and $d=-2c/(T-1)$. The strict cardinal budgets $E,O<T$ guarantee positive categories by continuity of the mass formulas. The even lag now has a strictly negative mean, the odd lag zero. The reference legal Haar law has even lag $2$, odd lag zero, so their mixture produces full-support zero mean. The stronger label budget $E=O\le15L/16$ for the dyadic packs follows from the reused signed CRT and residue-block group constructions. The formal criterion is \texttt{WheelSectorCriterion.\allowbreak from\_\allowbreak pack}.
+
+For $n=4m$ with odd $m\ge7$, the zero modes are odd. The odd lag that meets a removed zero-mode pair differs from the generic odd lag. In a common-phase convention $v_0=i\sigma q^{-1}\chi(1)$, write $\chi(1)=e^{iu}$ and choose
+\[
+\E(\sigma\mid\chi)=xq\sin u .
+\]
+This adds the cross correction
+$x\Re\E[\chi(\lambda_j-2)-\chi(\lambda_j)]$
+to lag $j$, while leaving nonconstant-pair moments unchanged. The generic and exceptional odd lag equations become
+\[
+ 4c+(2T-2)d+x(d-c)=0,\qquad
+ 2c+2Td+x(c-1)=0.
+\]
+At the boundary $c=-1/T$, set
+$x_0=\sqrt{T^2+4}-T$,
+$d_0=[2+(T+1)x_0]/(2T^2)$. Then $x_0^2+2Tx_0=4$, and both odd equations hold. The strict category budgets and $x_0^2(2T+5)<1$ for $T\ge12$ permit a small continuous perturbation of $x,c,d$ with $c<-1/T$ maintaining the two equations; the explicit scalar proof is \texttt{WheelSectorBudget.\allowbreak biased\_\allowbreak budget}. The perturbation and Haar reference are essential to exact positive-time transfer. The exceptional $m=3,5$ cases have direct rational grid witnesses (Section~\ref{sec:finite}).
+
+\section{Square-clock compensation by rational kernels}
+For $n=s^2-1$ with odd $s\ge65$, write $s=2\ell+3$, $\ell\ge31$. Take the integer tent window
+$(1,2,\ldots,\ell,\ell,\ldots,2,1)$ of length $2\ell$. Its norm squared is
+\[
+S=\ell(\ell+1)(2\ell+1)/3 .
+\]
+The first three truncated autocorrelations are $S-\ell$, $S-(4\ell-2)$ and $S-(9\ell-9)$. Splitting the sum into two equal ramps and the $k$ crossing terms gives
+\[
+C_k=2\sum_{i=0}^{\ell-k-1}(i+1)(i+k+1)+
+\sum_{i=0}^{k-1}(\ell-k+i+1)(\ell-i),\quad k=0,1,2,3.
+\]
+Let $F_k=C_k/S$ and $K(z)=|\sum_j a_jz^j|^2/S$. With $\eta=26\ell/S$ and $\rho=(1-\eta)F_3$, put
+\[
+P(z)=(1-\eta)K(z)+\eta+
+2(1-\eta)\sum_{k=1}^{2}(F_3-F_k)\Re(z^k).
+\]
+The correction is bounded in magnitude by
+$2(1-\eta)[(8\ell-9)+(5\ell-7)]/S<\eta$.
+Hence $P\ge0$, has constant Fourier coefficient one, and its first three coefficients equal $\rho$. Moreover
+\[
+\rho>1-\frac{35\ell}{S}=1-\frac{105}{(\ell+1)(2\ell+1)}>0.947 .
+\]
+Its degree is $s-4$, so multiplying by any power with exponent between $-3$ and $3$ cannot alias a nonzero multiple of $s$. On either shifted $s$-grid the normalized kernel values supply exactly these moments. This is the rational construction in \texttt{WheelTentBudget}, \texttt{WheelTentDensity} and \texttt{WheelTentMoments}, avoiding numerical trigonometric estimates.
+
+Choose $c=-1001/(1000T)$, $d=-2c/(T-1)$, $a=4c(1-1/\rho)$ and $b=1-a$. Here $M=E=O\le15(T+2)/16$, $T\ge2000$. The two category laws have moment parameters $(c/(b\rho),d/(b\rho))$ and $(1/4,d/(4c))$. Substituting in the four mass formulas proves positivity; for example, their first-law joint numerator is positive since
+\[
+2(M-1)c+(M-1)^2d\ge c(T-1)/2>-0.501,
+\quad b\rho>0.946 .
+\]
+The off-diagonal positivity follows from the group-size bound and $\rho>0.947$, as implemented in \texttt{WheelSquareEvenBudget.\allowbreak parameters}. The second-law category formulas are positive because $M-1<T-1$. Interpolate the first law by $P$ with mass $b$ and the second by the uniform grid with mass $a$. For nonzero integer-functional differences the first contributes $(c,d)$, the second zero. For zero-functional differences, their total is still $(c,d)$, since $c/\rho+a/4=c$ and $d/\rho+a d/(4c)=d$. Equal spectral modes keep moment one, and the conditional sign symmetry cancels constant-mode cross terms. Thus the even lag is strictly negative and odd lag zero; mix with the legal reference law of even lag $2$ to obtain exact zero and full support. See \texttt{WheelSquareEvenCompensate.\allowbreak from\_\allowbreak two\_\allowbreak laws} and \texttt{WheelSquareEvenAssembly.\allowbreak from\_\allowbreak moments}.
+
+For $19\le s\le63$ odd, the same compensating law uses three integer windows of length $s-3$. For nonnegative integer weights $u_r$ the exact check is
+\[
+\sum_r u_r\sum_i a^{(r)}_i a^{(r)}_{i+k}=\begin{cases}D&k=0,\\C&1\le k\le3.\end{cases}
+\]
+Here $D,C>0$ and $\rho=C/D$. The normalized sum of squared window polynomials is manifestly nonnegative; the length bound gives exact grid integration. The supplied rational $a,b,c,d$ satisfy $b+a=1$, $a=4c(1-1/\rho)$, $2+(s^2-5)c<0$, $4c+(s^2-7)d=0$, and the eight nonnegative category inequalities. The 23 scalar witnesses in \texttt{WheelSmallSquareData0--3} verify precisely these identities, not thousands of graph orders.
+
+For $W_8$ use the secondary clock $t=\pi/2\pmod\pi$; the proof may restrict to one sign. The remaining lag functions reduce to $\frac83u$ for odd lags and multiples of $u^2-1/3$ for even lags, where $u=\cos(\sqrt2 t)$. The values of $u$ on an arbitrarily late secondary clock are dense in $[-1,1]$. The target $(0,1/3)$ lies strictly inside the two-dimensional convex hull of $(u,u^2)$: for example the three ideal values $-1,0,1$ have weights $1/6,2/3,1/6$. Density and strictness give three actual distinct times. The complete physical construction is \texttt{WheelEightClosed.\allowbreak late}.
+
+\section{Exact finite certificates and independent recomputation}\label{sec:finite}
+The finite punctured phase certificates are integer label arrays $t_r:\Z_m\to\Z_Q$ and integer weights $W_r\ge0$ with $\sum W_r=L_0>0$. Reflect each packed row and check all prime-fibre relations. The character twirls give integer kernels
+\[
+K_6(x,y)=2\cos(2\pi(x-y)/6)\in\{2,1,-1,-2\},
+\qquad K_Q(x,y)=Q\mathbf1_{x=y}-1\quad(Q=11,13),
+\]
+scaled by $2$ or $Q-1$ respectively. The anomalous sum analogues replace $y$ by $-y$. Directly accumulate punctured row sums over $j=1,\ldots,m-1$. Average those sums over units of $\Z_m$, whose orbits are precisely gcd classes. Each nonzero gcd class has difference mean $-1/20$ and every class has sum mean zero, after scaling and weighting. The zero-lag difference is $m-1$. No floating-point root of unity is required.
+
+\begin{table}[htbp]\centering\small
+\caption{All ten punctured bases, recomputed from the actual Lean source.}
+\begin{tabular}{rrrr}\toprule
+Half-rim $m$&Rows&Prime-fibre checks&Gcd classes\\\midrule
+15&8&240&4\\21&8&336&4\\35&8&560&4\\45&12&1080&6\\63&12&1512&6\\75&12&1800&6\\105&16&5040&8\\175&12&4200&6\\315&24&22680&12\\525&24&37800&12\\\midrule
+Total&136&75248&68\\\bottomrule
+\end{tabular}
+\end{table}
+
+In square-clock phase certificates an integer function $f:\Z_n\to\Z_{4s}$ on root indices satisfies $f(0)=1$ and all prime-fibre relations. Set $u_0=0$ and $u_j=f(j)+f(-j)-(1+s)$ for $j\ne0$. Averaging the odd grid powers uses the elementary trace
+\[
+\tau_s(x)=\begin{cases}1&x=0\pmod{4s},\\-1&x=2s\pmod{4s},\\0&\text{otherwise}.\end{cases}
+\]
+Thus the scaled lag integer for $d\ne0$ is
+\[
+L_d(f)=\sum_j\bigl[\mathbf1_{j=0\text{ or }j+d=0}
++s\mathbf1_{j\ne0,\ j+d\ne0}\bigr]\tau_s(u_{j+d}-u_j).
+\]
+Each weighted unit-orbit sum equals minus the mass denominator for every nonzero lag when $n$ is odd, and for every even nonzero lag when $n$ is even; odd lags in the latter case equal zero. Strict negative means are canceled with the appropriate full-support reference. For nonsquare $W_{12},W_{20}$ use a fair hub sign and root tags modulo 12; omit the two constant-mode terms, and use the same trace with half-period 6. These exact checks validate the phase laws before transferring them to physical times.
+
+\begin{table}[htbp]\centering\small
+\caption{Independently verified initial phase certificates. The direct lag checks do not use Lean's packed histogram or aggregate identities.}
+\begin{tabular}{rrrrr}\toprule
+Rim $n$ & Rows & Fibre checks & Direct lag entries & Orbit identities\\\midrule
+15&4&120&60&14\\35&4&280&140&34\\63&6&756&378&62\\99&6&1188&594&98\\24&8&384&192&23\\48&10&960&480&47\\80&10&1600&800&79\\120&16&5760&1920&119\\168&16&8064&2688&167\\224&12&5376&2688&223\\288&18&10368&5184&287\\12&6&144&66&11\\20&6&240&114&19\\\midrule
+Total&122&35240&15304&1183\\\bottomrule
+\end{tabular}
+\end{table}
+
+The independent checkers \texttt{scripts/\allowbreak verify\_\allowbreak punctured\_\allowbreak seeds.\allowbreak py} and \texttt{scripts/\allowbreak verify\_\allowbreak square\_\allowbreak seeds.\allowbreak py} parse the actual Lean data, unpack integer labels, recompute each direct lag and unit orbit using elementary integer arithmetic, and assert the rational targets. They additionally recompute the 23 scalar kernel certificates (92 integer autocorrelations and 184 rational category masses). These checks are separate from Lean's acceptance path. They do not attempt to reprove the integer presentation, infinite lifts, or convex transfer by testing graphs. The evidence logs are included with the candidate.
+
+\section{Assembly and audit boundaries}
+The final proof is modular, with the six branch entry points listed in the companion paper and Sections 3--6 of this supplement. For $n\ge3$, the arithmetic case split covers odd, twice odd, fourfold odd and divisible-by-eight rims. The two final punctured seeds $315,525$ have been checked, and \texttt{WheelAllBasePunctured} removes the last conditional hypothesis. The full Borel law statement and clock restriction are independently exposed by \texttt{WheelCompleteClassification}. Only the three standard Lean axioms were reported at these roots.
+
+The constant-time twin obstruction uses the actual unweighted adjacency rows of $W_4$. Thus it covers arbitrary Borel distributions, and in particular the finite laws used in the existence branch. Neither root assumes an unproved transcendence statement. The proofs use classical choice and quotient soundness, and do not prove an efficient algorithm for finding actual readout times.
+
+The accompanying source-only manifest identifies the exact import closure, with byte-identical reused cycle sources and the one shared import-only substitution. This is a computer-assisted proof with an explicit human-readable reduction and finite certificate format. All 680 project modules passed fresh local compilation and official LeanChecker replay, with pinned upstream dependencies. The full replay ledger and source manifest accompany this release. The claims of the paper do not rely on a claim of originality of the inherited algebraic label machinery or of independent human peer review.
+
+\section*{AI-use statement}
+The research was developed through collaboration between a human researcher and AI systems in problem selection and direction, proof exploration, formalization, exact computational checking, literature review and manuscript organization. The finite checks and machine-verification scope are documented separately from human mathematical review.
+\input{references.tex}
+\end{document}

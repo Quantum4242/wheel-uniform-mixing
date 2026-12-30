@@ -1,0 +1,39 @@
+PASS square n=15, s=4: 4 rows, 120 prime-fibre checks, 60 direct lag entries, 14 nonzero orbit identities
+PASS square n=35, s=6: 4 rows, 280 prime-fibre checks, 140 direct lag entries, 34 nonzero orbit identities
+PASS square n=63, s=8: 6 rows, 756 prime-fibre checks, 378 direct lag entries, 62 nonzero orbit identities
+PASS square n=99, s=10: 6 rows, 1188 prime-fibre checks, 594 direct lag entries, 98 nonzero orbit identities
+PASS square n=24, s=5: 8 rows, 384 prime-fibre checks, 192 direct lag entries, 23 nonzero orbit identities
+PASS square n=48, s=7: 10 rows, 960 prime-fibre checks, 480 direct lag entries, 47 nonzero orbit identities
+PASS square n=80, s=9: 10 rows, 1600 prime-fibre checks, 800 direct lag entries, 79 nonzero orbit identities
+PASS square n=120, s=11: 16 rows, 5760 prime-fibre checks, 1920 direct lag entries, 119 nonzero orbit identities
+PASS square n=168, s=13: 16 rows, 8064 prime-fibre checks, 2688 direct lag entries, 167 nonzero orbit identities
+PASS square n=224, s=15: 12 rows, 5376 prime-fibre checks, 2688 direct lag entries, 223 nonzero orbit identities
+PASS square n=288, s=17: 18 rows, 10368 prime-fibre checks, 5184 direct lag entries, 287 nonzero orbit identities
+TOTAL square phase rows, fibre checks, lag entries, orbit identities: 110 34856 15124 1153
+PASS nonsquare n=12: 6 rows, 144 prime-fibre checks, 66 direct lag entries, 11 orbit identities
+PASS nonsquare n=20: 6 rows, 240 prime-fibre checks, 114 direct lag entries, 19 orbit identities
+TOTAL nonsquare initial rows, fibre checks, lag entries, orbit identities: 12 384 180 30
+PASS scalar s=19, M=135: 4 autocorrelations, 8 nonnegative category masses, rho=14000/17261
+PASS scalar s=27, M=273: 4 autocorrelations, 8 nonnegative category masses, rho=396704/439939
+PASS scalar s=35, M=459: 4 autocorrelations, 8 nonnegative category masses, rho=49600/52717
+PASS scalar s=43, M=693: 4 autocorrelations, 8 nonnegative category masses, rho=770640/802117
+PASS scalar s=51, M=975: 4 autocorrelations, 8 nonnegative category masses, rho=11242400/11565909
+PASS scalar s=59, M=1305: 4 autocorrelations, 8 nonnegative category masses, rho=12196800/12457231
+PASS scalar s=21, M=165: 4 autocorrelations, 8 nonnegative category masses, rho=1200/1427
+PASS scalar s=29, M=315: 4 autocorrelations, 8 nonnegative category masses, rho=52000/56867
+PASS scalar s=37, M=513: 4 autocorrelations, 8 nonnegative category masses, rho=6253280/6602197
+PASS scalar s=45, M=759: 4 autocorrelations, 8 nonnegative category masses, rho=6865040/7120713
+PASS scalar s=53, M=1053: 4 autocorrelations, 8 nonnegative category masses, rho=12348000/12676421
+PASS scalar s=61, M=1395: 4 autocorrelations, 8 nonnegative category masses, rho=145393472/148291837
+PASS scalar s=23, M=231: 4 autocorrelations, 8 nonnegative category masses, rho=126975044419417572/143625391488377143
+PASS scalar s=31, M=405: 4 autocorrelations, 8 nonnegative category masses, rho=17199/18589
+PASS scalar s=39, M=665: 4 autocorrelations, 8 nonnegative category masses, rho=6283200/6598013
+PASS scalar s=47, M=1035: 4 autocorrelations, 8 nonnegative category masses, rho=590304/610403
+PASS scalar s=55, M=1323: 4 autocorrelations, 8 nonnegative category masses, rho=5165875/5293102
+PASS scalar s=63, M=1581: 4 autocorrelations, 8 nonnegative category masses, rho=707395840/720606119
+PASS scalar s=25, M=273: 4 autocorrelations, 8 nonnegative category masses, rho=35035/39514
+PASS scalar s=33, M=459: 4 autocorrelations, 8 nonnegative category masses, rho=103530/110893
+PASS scalar s=41, M=735: 4 autocorrelations, 8 nonnegative category masses, rho=472416/493757
+PASS scalar s=49, M=1125: 4 autocorrelations, 8 nonnegative category masses, rho=411125/423957
+PASS scalar s=57, M=1421: 4 autocorrelations, 8 nonnegative category masses, rho=336280230/343984763
+TOTAL 23 scalar certificates, 92 integer autocorrelations, 184 rational category masses

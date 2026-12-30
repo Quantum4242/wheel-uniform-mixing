@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,microtype,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdfauthor={}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\W}{W_n}
+\newcommand{\E}{\mathbb E}
+\title{Uniform Average Mixing of Continuous-Time Quantum Walks on Wheel Graphs}
+\author{}
+\date{}
+\begin{document}
+\begin{center}{\LARGE\bfseries Uniform Average Mixing of Continuous-Time Quantum Walks on Wheel Graphs\par}\end{center}\vspace{.5em}
+\begin{abstract}
+We classify uniform average mixing for the adjacency continuous-time quantum walk on the entire family of wheel graphs $W_n=K_1\vee C_n$, where $n\ge3$ counts rim vertices. A single random observation-time law makes every transition probability equal to $1/(n+1)$ if and only if $n\ne4$. For every admissible wheel and every prescribed nonnegative waiting time, a law on at most $\lfloor n/2\rfloor+1$ distinct later times exists. Every exactly mixing law, including arbitrary Borel probability laws, must be concentrated on a discrete hub clock; consequently no atomless law can achieve exact uniformity. Opposite rim twins exclude even approximate random-time uniformity on $W_4$, with an entrywise error at least $1/20$. The proof reduces the physical matrix exponential to a finite-dimensional lag problem on legal spectral phases, handles resonance by clock-compatible moment constructions, and uses exact finite certificates at arithmetic boundary cases. The classification and clock obstruction are formalized in Lean 4.36.0.
+\end{abstract}
+\section{Introduction}
+An adjacency continuous-time quantum walk evolves with a fixed Hamiltonian, unlike a classical Markov chain whose limiting law may be stationary \cite{Farhi,Godsil2013}. The choice of observation time therefore supplies an independent control resource. Baptista, Coutinho and Marques \cite{Baptista} considered averages under general sampling laws; this extends the long-time mixing matrix of Godsil \cite{Godsil2013}. Graph-family classifications form a meaningful part of the broader spectral questions in \cite{CoutinhoGuo}. The arithmetic of Bohr frequencies for paths and finite moment criteria for strongly regular graphs have been developed by Kang \cite{KangPath,KangSRG}. The path problem has also prompted computer-assisted work \cite{Viren}; all cycles are addressed by the earlier public construction \cite{Cycle}. The present question is about adding one central site coupled to an entire cycle, without adjusting any edge weight.
+
+A wheel's apex is not a generic starting vertex. Godsil's work on cones \cite{GodsilCone} treats local uniformity at the apex of a cone over a low-degree regular graph. Razzoli, Bordone and Paris \cite{Razzoli} address fully connected vertices for the Laplacian Hamiltonian, a different dynamical model. Local uniformity does not imply that the same distribution works for every rim starting vertex. Here the apex imposes a stringent constraint on time, while the rim Fourier sectors determine whether the full matrix can be made uniform on that constraint.
+
+\section{Statement and physical interpretation}
+Put $N=n+1$ and use $n$ for the rim order throughout; the commonly used total-order wheel notation would call our $W_n$ the $(n+1)$-vertex wheel. Let $A$ be its unweighted adjacency matrix, $U(t)=e^{itA}$, and $M(t)_{xy}=|U(t)_{xy}|^2$. For real times the sign convention in the exponential does not affect $M$. Uniform average mixing (UAM) means $\int M(t)\,d\mu(t)=J_N/N$ for one Borel probability measure $\mu$ independent of the starting vertex.
+\begin{theorem}[Complete classification]
+For $n\ge3$ and each $B\ge0$, the following are equivalent:
+\begin{enumerate}
+\item There is a Borel probability law supported on $(B,\infty)$ that achieves UAM on $W_n$.
+\item There are distinct $t_1,\ldots,t_k>B$ and $w_1,\ldots,w_k>0$, with $\sum w_j=1$ and $k\le\lfloor n/2\rfloor+1$, for which $\sum_j w_j M(t_j)=J_N/N$.
+\item $n\ne4$.
+\end{enumerate}
+In addition, every UAM law on real time is concentrated on $\{(2k+1)\pi/(2\sqrt N): k\in\mathbb Z\}$. No atomless law can realize UAM, and for $W_4$ every Borel probability law has at least one entry differing from $1/5$ by at least $1/20$.
+\end{theorem}
+\begin{figure}[htbp]
+\centering\input{figure.tex}
+\caption{The convention $W_n=K_1\vee C_n$. The red circles identify opposite rim twins of the sole excluded wheel. The check marks denote existence of a common random-time law, not instantaneous mixing.}
+\end{figure}
+
+In the single-excitation tight-binding model each edge is a hopping channel of equal amplitude. A controllable classical random readout time suffices to erase initial-site information in the measured position distribution. Uniformity here does not assert loss of all quantum coherence, a time complexity bound, or an algorithmic speedup.
+
+\section{The forced clock and the lag readout}
+In the basis consisting of the hub and the normalized constant rim mode, the adjacency block is
+\[
+\begin{pmatrix}0&\sqrt n\\\sqrt n&2\end{pmatrix},
+\qquad \lambda_\pm=1\pm q,\quad q=\sqrt{n+1}.
+\]
+All other rim Fourier modes have eigenvalues $\lambda_j=2\cos(2\pi j/n)$, $j\in\mathbb Z_n\setminus\{0\}$. In particular the hub-to-rim entry probability is
+\[
+M_{j,h}(t)=\frac{\sin^2(qt)}{N}.
+\]
+Attaining its pointwise maximum in expectation forces $\sin^2(qt)=1$ almost surely. This uses nonnegativity of $1-\sin^2(qt)$, not a finite-support assumption. The permitted set is countable. Every atomless probability measure gives it zero mass, proving the claimed no-density obstruction for the whole family.
+
+On this clock, the rim block is a circulant. After removal of a common complex phase, let its Fourier coefficients be $v_0=1/q$ and $v_j=e^{it(\lambda_j-1-q)}$ for $j\ne0$. For a lag $d\in\mathbb Z_n$ write
+\[
+ C_d(v)=\sum_{j\in\mathbb Z_n}v_{j+d}\overline{v_j}.
+\]
+The discrete Fourier transform of the squared rim amplitudes is the cyclic autocorrelation. On the clock $C_0= n^2/N$; all other entries of the physical mixing matrix are uniform in expectation precisely when $\E C_d=0$ for $d\ne0$. Reflection $v_{-j}=v_j$ yields $C_d=C_{-d}\in\mathbb R$. There are at most $\lfloor n/2\rfloor$ independent real lags. The hub row and column already have every entry $1/N$ at each clock time.
+
+\section{Legal phases and exact finite laws}
+Let $a$ be the frequency vector formed by $q$, $1\pm q$, and the nonconstant rim eigenvalues. A phase vector $z\in\mathbb T^I$ is \emph{legal} if $\prod_j z_j^{b_j}=1$ whenever $b\in\mathbb Z^I$ has $b\cdot a=0$. Kronecker density on a lattice basis identifies the closure of real-time phases with these relations. The clock slice is the subset with the $q$-coordinate equal to $i$ or $-i$. The physical clock phases after any nonnegative $B$ are dense in that slice: a converging real-time phase can be projected onto the nearby clock by a time correction tending to zero. This retains every spectral relation.
+
+The following transfer is fundamental. A probability law of full support on the legal clock slice whose real lag expectation is zero places zero in the relative interior of the closed convex hull of its lag image. Indeed, a nontrivial supporting functional would be nonnegative on the image and have zero expectation; full support and continuity then force it to vanish on the linear span. The relative interior of a convex set agrees with that of its closure. Thus the target belongs to the actual convex hull of lags at times after $B$, rather than only to its closure. Carath\'eodory's theorem in the real reflection-lag space gives at most $\lfloor n/2\rfloor+1$ points. Zero weights and repeated points may be removed or combined. The same argument applies on a smaller closed clock subset when needed.
+
+There are two arithmetic regimes. When $N$ is nonsquare, its squarefree part has a prime divisor not dividing $n$; the corresponding quadratic extension ramifies there but the cyclotomic extension of conductor $n$ is unramified there \cite{Milne}. Hence $q$ is not in the real cyclotomic field generated by the rim energies, and one can take the hub sign independently of legal rim phases. When $N=s^2$, $q=s$ participates in the integer relations. One must instead work on the shifted $s$-point clock grids; merely treating the hub and rim phases as independent would be incorrect.
+
+\section{The arithmetic construction}
+The proof uses finite additive labels satisfying the integer relations of the rim spectrum. The prime-fibre presentation of the cyclotomic integer lattice allows legal labels to be checked by reflection and sums on prime fibres. The construction reuses the arithmetic label and moment machinery of \cite{Cycle}, not an implication from bare cycle UAM existence.
+
+\paragraph{Odd rims.} For odd $n>3$, a sufficient prescription is
+\[
+\E v_j=0\quad(j\ne0),\qquad
+\E(v_j\overline{v_k})=-\frac1{n-3}
+\quad(j,k\ne0,\ j\ne\pm k).
+\]
+Each nonzero lag has one reflected equality, two terms involving the modified constant index, and $n-3$ remaining terms. A label group separating the nonzero spectral modes, together with nonidentity character averaging and the fair hub sign, realizes these moments with a strict Haar reserve in the nonsquare regime. For even $s=\sqrt N$, matched low-order Fourier coefficients on the shifted grids retain the relevant moments; the small resonances are exact finite certificates. $W_3=K_4$ is instantaneous at $\pi/4$ modulo $\pi/2$.
+
+\paragraph{Twice odd rims and the punctured margin.} Write $n=2m$ with odd $m$. Pair the conjugate spectral sheets and remove the modified zero Fourier index. For a legal reflected phase vector $z$ of the odd $m$-cycle define
+\[
+\begin{split}
+D_h(z)&=\sum_j z_{j+h}\overline{z_j}-z_h\overline{z_0},\\
+S_h(z)&=\sum_j z_{j+h}z_j-z_hz_0 .
+\end{split}
+\]
+On the fair hub clock the even nonzero lag is twice the real averaged $D_h$ and the odd lag twice the real averaged $S_h$. Haar has $\E D_h=1$ for $h\ne0$ and $\E S_h=0$. It suffices to construct a legal law with $\E D_h=-\delta<0$ for all nonzero $h$ and $\E S_h=0$ for all $h$. Mixing it with Haar with masses $1/(1+\delta),\delta/(1+\delta)$ gives zero lags and strict support. This is the punctured-margin invariant. Mixing with a finite Haar-reference law also retargets the margin to any smaller nonnegative value.
+
+Prime powers admit separate label constructions. Mixed odd cores use the existing ordinary margin of $1/9$, finite small-prime prefix budgets, and punctured final-prime induction; for excess at least seven the radical lift transfers the base law. Small-excess routing reduces to the finite bases
+\[
+15,21,35,45,63,75,105,175,315,525.
+\]
+Each base has a certified positive punctured margin. The remaining formal induction ranges over arbitrary primes and exponents, not a cutoff in physical graph order.
+
+\paragraph{Fourfold and dyadic rims.} For $n=4m$ with odd $m\ge3$, the prime-power and mixed radical label packs give correlated parity-sector moments. Because the zero modes are in the odd sector, the two exceptional odd lags require a conditional bias of the hub clock sign. The matched ordinary and exceptional lag equations are given in the supplement. For $8\mid n$, write $L=n/2$. The nonconstant sectors admit parity label packs with group sizes bounded away from $L$. The sufficient cross-sector prescription is $c=-1/(L-2)$ for distinct same-parity modes and $d=2/((L-2)(L-3))$ for distinct nonzero cross-sector labels. Correlated identity/nonidentity character categories yield positive masses; the lag counts are $2+(2L-4)c=0$ and $4c+(2L-6)d=0$. For square total order $N=s^2$ with odd $s\ge65$, a nonnegative rational tent-window interpolation kernel matches the first three Fourier coefficients on each clock grid, followed by a correction on equal integer functional tags and a final strict negative-margin mixture with the full-support reference. This compensates the clock resonance rather than dropping a spectral relation. The finite square boundaries $s=3,5,\dots,63$ have certified separate treatments; $W_8$ uses a smaller secondary clock.
+
+\section{Exclusion, coverage and proof certification}
+For the $5$-vertex wheel $W_4$, two opposite rim vertices $a,b$ have equal adjacency rows. Consequently $(e_a-e_b)^*U(t)=(e_a-e_b)^*$ and $U_{aa}(t)-U_{ba}(t)=1$. Cauchy--Schwarz gives $M_{aa}(t)+M_{ba}(t)\ge1/2$. Under every probability law at least one of these entries is at least $1/4$, whereas the uniform target is $1/5$. The gap $1/20$ is therefore valid even for arbitrary Borel laws and approximation.
+
+For existence, the four cases odd $n$, $v_2(n)=1$, $v_2(n)=2$, and $v_2(n)\ge3$ exhaust the rim orders. The last branch is split by the square status of $N$. Table~\ref{tab:proof} identifies the precise formal theorems used to assemble the classification. The hard finite phase witnesses are checked via nonnegative rational weights, mass, reflected integer labels, all prime-fibre relations, and exact divisor-aggregated difference and sum moments. In particular, the final 315 and 525 seeds are checked by exact packed integer arithmetic in the Lean kernel, split by divisor. Numerical searches may suggest certificates, but do not establish their validity. Independently implemented exact Python checks recompute all ten punctured bases, thirteen initial phase certificates and twenty-three scalar square-clock certificates from the actual Lean data. The companion supplement provides the scalar formulas and proof routing.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Coverage and entry points in the formal proof. The files implement the full arithmetic branches.}\label{tab:proof}
+\begin{tabular}{@{}p{.32\linewidth}p{.6\linewidth}@{}}
+\toprule
+Rim family & Lean declaration \\ \midrule
+Odd & \texttt{WheelAllOddFull.all\_odd} \\
+$2p^a$, odd prime $p$ & \texttt{WheelTwiceOddAllPrimePower.all} \\
+$2m$, mixed odd $m$ & \texttt{WheelPuncturedAllRouting.allMixed} \\
+$4m$, odd $m\ge3$ & \texttt{WheelAllFourfoldOdd.all\_fourfold} \\
+$8\mid n$, $N$ nonsquare & \texttt{WheelDyadicNonsquare.all\_nonsquare} \\
+$N=s^2$, odd $s\ge3$ & \texttt{WheelAllSquareEven.all} \\
+Obstruction & \texttt{WheelObstruction.wheel4\_borel\_gap} \\
+Full finite law & \texttt{WheelAllBasePunctured.all\_positive} \\
+Full Borel classification & \texttt{WheelCompleteClassification.classify} \\
+Clock and atomlessness & \texttt{WheelCompleteClassification.forced\_clock}, \texttt{no\_atomless} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The graph matrix is defined directly in \texttt{WheelSpectrum.H}, not through a surrogate phase matrix; \texttt{CyclePilotMatrix.evolution} is the complex matrix exponential. The physical transfer and real lag-space rank are machine checked. The final declarations report only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no Schanuel assumption, added axiom, or numerical oracle is used. All 680 project modules passed fresh local compilation and official LeanChecker replay against the pinned dependencies; the source manifest and replay ledger record the checked artifacts. No full rebuild of upstream Mathlib is claimed.
+
+\section{Discussion}
+Adding a hub converts an unconstrained phase-averaging task into a clock-constrained problem. Despite this extra obstruction, only the four-rim wheel fails UAM, whereas atomless laws fail on every wheel. These logically distinct conclusions illustrate why instantaneous, discrete random-time and smooth random-time uniformity should not be identified. The general spectral decision theorem \cite{GeneralDecision} answers existence for each fixed algebraic input. Here the uniform-in-order construction and compulsory clock give a stronger family-specific conclusion without an external transcendence proof. The support bound is an upper bound, not a proof of optimality. We do not claim a classification of instantaneous mixing or of weighted wheels, nor do we bound the largest observation time.
+
+\section*{Data, code and AI-use statement}
+The accompanying source and audit materials specify the exact Lean/Mathlib revisions, the finite arithmetic witnesses and replay procedure. The research was developed through collaboration between a human researcher and AI systems in selecting and directing the problem, exploring proofs, formalizing arguments, checking calculations, reviewing literature and preparing the manuscript. Machine verification is distinguished from independent human review; the work has not undergone journal peer review.
+\input{references.tex}
+\end{document}

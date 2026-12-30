@@ -1,0 +1,142 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{Noto Serif CJK SC}
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip=0pt plus 1pt
+\renewcommand{\abstractname}{摘要}
+\renewcommand{\refname}{参考文献}
+\renewcommand{\figurename}{图}
+\renewcommand{\tablename}{表}
+\usepackage[margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,tikz,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!55!black,urlcolor=blue!55!black,citecolor=blue!55!black,pdfauthor={}}
+\theoremstyle{definition}\newtheorem{theorem}{定理}
+\newcommand{\E}{\mathbb E}
+\title{轮图上连续时间量子行走的均匀平均混合}
+\author{}
+\date{}
+\begin{document}
+\begin{center}{\LARGE\bfseries 轮图上连续时间量子行走的均匀平均混合\par}\end{center}\vspace{.5em}
+\begin{abstract}
+本文确定了全体标准无权轮图 $W_n=K_1\vee C_n$（$n\ge3$ 为外环顶点数）在邻接哈密顿量下的均匀平均混合分类。存在一个与初始顶点无关的随机观测时间分布，使任意顶点间的平均跃迁概率均为 $1/(n+1)$，当且仅当 $n\ne4$。对每一种可混合的轮图，任意预设非负等待时间之后均存在由至多 $\lfloor n/2\rfloor+1$ 个不同观测时刻组成的概率分布。另一方面，任意实现均匀性的 Borel 概率分布必须集中于离散的中心时钟，因此所有无原子时间分布均不能实现严格均匀混合。唯一例外 $W_4$ 的相对外环孪生顶点导致至少 $1/20$ 的逐元素误差下界，即使近似均匀混合也不可能。证明将真实矩阵指数约化为合法谱相位上的有限维自相关矩问题，通过时钟相容的矩构造处理谱共振，并以精确有限证书解决算术边界情形。全部分类与时钟障碍已经在 Lean 4.36.0 中形式化。
+\end{abstract}
+
+\section{研究背景}
+邻接矩阵驱动的连续时间量子行走在固定哈密顿量下幺正演化，与具有平稳分布的经典马尔可夫过程存在本质差异\cite{Farhi,Godsil2013}。观测时间是一个独立的经典控制变量。Baptista、Coutinho 和 Marques 将平均混合推广到任意采样分布\cite{Baptista}，超越通常的长时间平均框架。一般谱结构的混合性质属于 Coutinho 和 Guo 提出的进一步研究方向\cite{CoutinhoGuo}；Kang 已研究路径的 Bohr 频率算术和强正则图的有限矩判据\cite{KangPath,KangSRG}，路径图近期也有计算辅助的分类研究\cite{Viren}，前序工作已处理全体环图\cite{Cycle}。
+
+轮图是在环图上加入一个与所有外环顶点相连的中心顶点，所有边权仍为一。Godsil 研究了低度正则图上锥图中心顶点出发的局域均匀性\cite{GodsilCone}。Razzoli、Bordone 和 Paris 研究的是 Laplacian 哈密顿量下全连通顶点的动力学\cite{Razzoli}，与本文的邻接哈密顿量不同。局域均匀性无法直接保证来自所有外环顶点的分布也同时均匀。本文研究同一个概率分布下整个跃迁矩阵的均匀性：中心顶点限制时间，而外环 Fourier 谱决定这种限制下能否实现均匀。
+
+\section{主要定理与物理意义}
+记 $N=n+1$ 为总顶点数，本文的 $W_n$ 始终指具有 $n$ 个外环顶点的轮图，以避免与按总顶点数命名的常用记号混淆。其无权邻接矩阵为 $A$，演化矩阵及跃迁概率矩阵分别记为
+\[
+ U(t)=e^{itA},\qquad M(t)_{xy}=|U(t)_{xy}|^2.
+\]
+真实时间下指数符号的约定不影响 $M(t)$。均匀平均混合（uniform average mixing, UAM）是指存在一个与初态无关的 Borel 概率分布 $\mu$，使 $\int M(t)\,d\mu(t)=J_N/N$。
+
+\begin{theorem}[全体轮图分类]
+给定 $n\ge3$ 和任意 $B\ge0$，以下三条等价：
+\begin{enumerate}
+\item 存在集中于 $(B,\infty)$ 的 Borel 概率分布，使 $W_n$ 实现 UAM。
+\item 存在 $k\le\lfloor n/2\rfloor+1$ 个不同观测时刻 $t_j>B$ 及正权重 $w_j$，满足 $\sum_jw_j=1$ 与 $\sum_jw_jM(t_j)=J_N/N$。
+\item $n\ne4$。
+\end{enumerate}
+此外，任何实际时间上的 UAM 概率分布均集中于可数时钟集合
+$\{(2k+1)\pi/(2\sqrt N): k\in\mathbb Z\}$。无原子采样分布均不能实现 UAM；对 $W_4$，任意 Borel 时间分布均存在至少一个跃迁概率元素偏离 $1/5$ 不小于 $1/20$。
+\end{theorem}
+\begin{figure}[htbp]
+\centering\input{figure.tex}
+\caption{轮图的顶点计数约定。红圈标记 $W_4$ 中一对相对的外环孪生顶点。其余示例的对号代表随机时间平均混合的存在性，不代表瞬时混合。}
+\end{figure}
+
+单激发紧束缚模型中，每条边对应相等振幅的跳跃通道。借助随机观测时间，可以使位置测量结果不依赖激发的初始位置。该结论不意味着全部量子相干性消失，也未给出最长等待时间、算法复杂度或量子加速的保证。
+
+\section{中心强制时钟与外环矩条件}
+在中心顶点和归一化外环常数模式张成的子空间中，邻接矩阵约化为
+\[
+ \begin{pmatrix}0&\sqrt n\\\sqrt n&2\end{pmatrix},
+ \qquad \lambda_\pm=1\pm q,\quad q=\sqrt{n+1}.
+\]
+其余外环 Fourier 模式的本征值为 $\lambda_j=2\cos(2\pi j/n)$，其中 $j\in\mathbb Z_n\setminus\{0\}$。中心到任意外环顶点的跃迁概率为 $M_{j,h}(t)=\sin^2(qt)/N$。均匀目标恰好达到这一概率的点态上界。由于 $1-\sin^2(qt)$ 非负，平均为零要求该量几乎处处为零，从而强制 $\sin^2(qt)=1$。时钟集合可数，故无原子概率分布不可能实现均匀性。
+
+在时钟上，去除一个共同相位后外环循环块的 Fourier 系数为
+\[ v_0=1/q,\qquad v_j=e^{it(\lambda_j-1-q)}\quad(j\ne0).\]
+定义离散自相关
+\[
+ C_d(v)=\sum_{j\in\mathbb Z_n}v_{j+d}\overline{v_j}.
+\]
+外环跃迁概率的离散 Fourier 变换由 $C_d$ 表示。时钟上 $C_0=n^2/N$，均匀平均混合当且仅当对所有非零 $d$ 有 $\E C_d=0$。反射对称性 $v_{-j}=v_j$ 给出 $C_d=C_{-d}\in\mathbb R$，独立实矩的数目至多为 $\lfloor n/2\rfloor$；中心行与中心列已在每一时钟时刻逐元素为 $1/N$。
+
+\section{相位合法性与有限真实时间提升}
+设 $a$ 为由 $q$、$1\pm q$ 和非常数外环本征值组成的频率向量。相位 $z\in\mathbb T^I$ 合法，指对每一满足 $b\cdot a=0$ 的整数向量 $b$ 都有 $\prod_jz_j^{b_j}=1$。Kronecker 稠密性将实时间轨道的闭包刻画为这一关系群决定的相位空间。中心时钟对应其中 $q$ 相位为 $\pm i$ 的闭子集；任意时间尾部的真实时钟相位在该集合中稠密，因为趋近时钟相位的真实时间可经过趋零的修正准确落到时钟。
+
+若合法时钟相位空间上存在全支撑概率分布，使实自相关向量的期望为零，则零点属于其像之闭凸包的相对内部。理由是：若存在非平凡支撑线性泛函，其在像上非负且期望为零，则由连续性和全支撑可知它在整个线性张成空间上恒为零。凸集和其闭包的相对内部相同，故零点位于任意真实时钟尾部自相关向量的普通凸包，而不仅是其闭包。Carathéodory 定理给出至多 $\lfloor n/2\rfloor+1$ 个真实时刻，实现精确而非渐近的平均。必要时也可在更小的闭时钟子集上使用此论证。
+
+总阶 $N$ 非平方时，其平方自由部分至少含一个不整除 $n$ 的素因子。二次域在相应素数处发生分歧，而导子 $n$ 的分圆域不在该素数处分歧\cite{Milne}，所以 $q$ 不属于外环实分圆域，中心符号可以独立选取。若 $N=s^2$，则 $q=s$ 与外环整数关系发生共振，必须在位移的 $s$ 点时钟网格上构造合法矩。
+
+\section{算术构造与分类覆盖}
+证明复用了环图结果\cite{Cycle}中的有限阿贝尔群谱标记、分圆整数关系和矩构造，而非直接将环图 UAM 的存在性推断到轮图。
+
+\paragraph{奇数外环。}
+$n>3$ 为奇数时，下列充分条件使全部非零自相关平均为零：
+\[
+\E v_j=0\quad(j\ne0),\qquad
+\E(v_j\overline{v_k})=-1/(n-3)
+\quad(j,k\ne0,\ j\ne\pm k).
+\]
+每个非零滞后恰包含一个反射相等项、两个涉及修正常数项的乘积以及 $n-3$ 个其余项。非平方总阶可借助有限群非平凡特征标正交性和独立中心符号构造带正 Haar 裕度的分布；平方总阶则使用位移网格上低阶 Fourier 系数的匹配，并以有限证书处理小共振情形。$W_3=K_4$ 可在 $\pi/4$ 模 $\pi/2$ 的时刻实现瞬时均匀混合。
+
+\paragraph{二倍奇数外环。}
+设 $n=2m$、$m$ 为奇数。配对互为共轭的谱分支，删除修正的零 Fourier 指标。对合法反射相位 $z$ 定义穿孔差矩和和矩
+\[
+\begin{split}
+D_h(z)&=\sum_jz_{j+h}\overline{z_j}-z_h\overline{z_0},\\
+S_h(z)&=\sum_jz_{j+h}z_j-z_hz_0.
+\end{split}
+\]
+在公平中心符号下，偶数非零滞后为平均差矩实部的两倍，奇数滞后为平均和矩实部的两倍。Haar 分布满足 $\E D_h=1$（$h\ne0$）及 $\E S_h=0$。因此只须构造合法相位分布，使 $\E D_h=-\delta<0$、$\E S_h=0$，再与 Haar 分布以质量 $1/(1+\delta)$、$\delta/(1+\delta)$ 混合，就得到全支撑的零矩分布。奇素数幂有独立谱标记构造；多素因子情形通过已有的普通裕度、小素数前缀预算、最后素数引入和根基提升归纳。剩余有限种子为
+\[
+15,21,35,45,63,75,105,175,315,525.
+\]
+这里种子参数为半外环阶数 $m$。各证书保证正穿孔裕度，其余任意素因子与幂次由无限归纳覆盖。
+
+\paragraph{四倍及更高二进制阶。}
+$n=4m$、$m\ge3$ 为奇数时，由素数幂与混合根基的标记包构造相关奇偶谱矩。由于零能模位于奇谱扇区，两个特殊奇数滞后需要中心时钟符号的条件偏置。普通与特殊滞后的联立方程见数学附录。对 $8\mid n$，记 $L=n/2$，可用同奇偶非相同谱模式矩 $c=-1/(L-2)$ 及不同非零奇偶谱标签矩 $d=2/((L-2)(L-3))$。协同的恒等与非恒等特征标类别以正质量实现这一处方；偶、奇滞后分别满足 $2+(2L-4)c=0$ 与 $4c+(2L-6)d=0$。总阶为奇平方 $s^2$ 且 $s\ge65$ 时，在每一位移网格上构造前三阶系数相同的非负有理帐篷窗插值核，再补偿相等整数泛函标签的矩，最终利用严格负裕度和全支撑参考分布实现零矩。较小平方边界 $s=3,5,\ldots,63$ 用精确的独立证书处理，$W_8$ 使用更严格的二级时钟。
+
+\section{唯一非存在情形与形式化验证}
+$W_4$ 的两个相对外环顶点 $a,b$ 具有相同邻接行。因此 $(e_a-e_b)^*U(t)=(e_a-e_b)^*$，特别有 $U_{aa}(t)-U_{ba}(t)=1$。由 Cauchy--Schwarz 不等式，
+$M_{aa}(t)+M_{ba}(t)\ge1/2$。任意概率分布下至少一项平均不小于 $1/4$，而目标为 $1/5$。误差至少 $1/20$，排除任意精度近似均匀平均混合。
+
+存在性从 $n$ 的二进制赋值分类为奇数、$v_2(n)=1$、$v_2(n)=2$、$v_2(n)\ge3$ 四种情况，最后一支再按总顶点数是否平方划分。表\ref{tab:proofzh} 列出连接整个证明的形式化声明。有限种子验证包括权重非负性与归一性、反射整数标记、所有素数纤维关系，以及精确的除数聚合差矩和和矩。最后的 315、525 种子以 Lean 内核中的精确整数运算，按各除数组独立检验。数值搜索仅用于发现证书，并不参与最终的数学判定。独立 Python 精确计算从实际 Lean 数据重新验证全部十个穿孔种子、十三个初始相位证书及二十三个平方时钟标量证书，均通过。数学附录给出标量公式、算术递推及证明覆盖关系。
+
+\begin{table}[htbp]
+\centering\small
+\caption{无限分类各分支与 Lean 证明入口。}\label{tab:proofzh}
+\begin{tabular}{@{}p{.32\linewidth}p{.60\linewidth}@{}}
+\toprule
+外环阶数 & 形式化声明 \\ \midrule
+奇数 & \texttt{WheelAllOddFull.all\_odd} \\
+$2p^a$，$p$ 奇素数 & \texttt{WheelTwiceOddAllPrimePower.all} \\
+$2m$，$m$ 混合奇数 & \texttt{WheelPuncturedAllRouting.allMixed} \\
+$4m$，奇数 $m\ge3$ & \texttt{WheelAllFourfoldOdd.all\_fourfold} \\
+$8\mid n$，$N$ 非平方 & \texttt{WheelDyadicNonsquare.all\_nonsquare} \\
+$N=s^2$，奇数 $s\ge3$ & \texttt{WheelAllSquareEven.all} \\
+唯一障碍 & \texttt{WheelObstruction.wheel4\_borel\_gap} \\
+有限时间正权重主定理 & \texttt{WheelAllBasePunctured.all\_positive} \\
+Borel 分布充要分类 & \texttt{WheelCompleteClassification.classify} \\
+强制时钟与无原子排除 & \texttt{WheelCompleteClassification.forced\_clock}, \texttt{no\_atomless} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\texttt{WheelSpectrum.H} 直接定义轮图邻接矩阵，\texttt{CyclePilotMatrix.evolution} 为复矩阵指数。相位提升及实际自相关空间的实维数均已形式化。最终声明的传递公理仅为三个 Lean 标准公理：
+\begin{center}\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}.\end{center}
+未新增公理、未引入 Schanuel 猜想或数值预言机。全部 680 个项目模块均在固定依赖下通过本地全新编译及官方 LeanChecker 重放，实际验证来源与文件摘要见验证账本。此认证不主张全新重编所有上游 Mathlib 模块。
+
+\section{讨论}
+一般谱判定定理\cite{GeneralDecision}回答给定代数哈密顿量的存在性问题；本文在整个无限轮图族上给出显式分类、强制时钟及采样数上界，不依赖外部超越数定理。
+增加中心顶点将无约束相位平均转化为强制离散时钟上的谱矩问题。虽然引入新的物理限制，随机时间 UAM 仍只排除唯一的四外环顶点轮图，而无原子时间分布在任何轮图上均不可能精确均匀。上述结论说明瞬时、离散随机时间和光滑随机时间混合的数学结构存在重要差别。采样次数是存在性上界，不能据此宣称已获得最小采样次数。本文也不宣称解决瞬时混合分类、加权轮图分类或等待时间复杂度问题。
+
+\section*{数据、代码与 AI 使用声明}
+配套源码与验证材料给出固定的 Lean 和 Mathlib 版本、有限算术证书及可复现流程。本研究由人类研究者与 AI 系统协作完成，涉及问题选择与方向指导、证明探索、形式化、计算核验、文献调研和论文组织。机器认证与独立人工审查予以明确区分；本文尚未经过期刊同行评审。
+\input{references.tex}
+\end{document}

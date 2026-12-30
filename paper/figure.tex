@@ -1,0 +1,22 @@
+\begin{tikzpicture}[scale=.94, every node/.style={font=\small}]
+\foreach \nn/\xx in {3/0,4/3.05,5/6.1,8/9.15}{
+  \begin{scope}[xshift=\xx cm]
+  \foreach \j in {1,...,\nn}{
+    \coordinate (v\j) at ({90+360*(\j-1)/\nn}:1.01);
+    \draw[gray!70,line width=.55pt] (0,0)--(v\j);
+  }
+  \foreach \j in {1,...,\nn}{
+    \pgfmathtruncatemacro{\next}{mod(\j,\nn)+1}
+    \draw[blue!65!black,line width=.85pt] (v\j)--(v\next);
+  }
+  \foreach \j in {1,...,\nn}{\fill[blue!65!black] (v\j) circle (2.5pt);}
+  \fill[orange!85!black] (0,0) circle (3.1pt);
+  \ifnum\nn=4
+  \draw[red!75!black,line width=1pt] (v1) circle (5pt) (v3) circle (5pt);
+  \node[red!70!black] at (0,-1.41) {$W_4$: $\times$};
+  \else
+  \node[teal!70!black] at (0,-1.41) {$W_{\nn}$: $\checkmark$};
+  \fi
+  \end{scope}
+}
+\end{tikzpicture}
